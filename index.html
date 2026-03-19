@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Tập Điền Từ - Nguyễn Văn Thắng</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --success: #4caf50;
+            --error: #f44336;
+            --bg: #f0f2f5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding-top: 160px; /* Khoảng trống cho header cố định */
+            line-height: 1.6;
+        }
+
+        /* Header cố định */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 10px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            text-align: center;
+        }
+
+        .author-info {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .author-info a {
+            color: #3b5998;
+            text-decoration: none;
+        }
+
+        /* Word Bank cố định */
+        .word-bank-container {
+            background: #fff;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .word-card {
+            background: var(--primary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.2s;
+            font-weight: 500;
+        }
+
+        .word-card:active { cursor: grabbing; }
+
+        /* Vùng bài tập */
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .exercise-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        h2 { color: #333; border-left: 5px solid var(--primary); padding-left: 10px; }
+
+        .question-item {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .drop-zone {
+            display: inline-block;
+            min-width: 120px;
+            border-bottom: 2px solid var(--primary);
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 0 5px;
+            padding: 2px 10px;
+        }
+
+        .drop-zone.hover { background: #e3f2fd; }
+
+        /* Phần giải thích */
+        .explanation {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            font-size: 0.95em;
+            border-left: 4px solid var(--success);
+        }
+
+        .ipa { color: #d32f2f; font-family: 'Lucida Sans Unicode'; }
+        .synonym { color: #7b1fa2; font-style: italic; }
+        .translation { color: #388e3c; font-weight: 500; }
+
+        .score-board {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .spacer { height: 150px; } /* Khoảng trống cuối trang */
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="author-info">
+        Nguyễn Văn Thắng - Fb: <a href="https://www.facebook.com/nvtielts/" target="_blank">https://www.facebook.com/nvtielts/</a>
+    </div>
+    <div id="active-word-bank" class="word-bank-container">
+        <p>Cuộn xuống để bắt đầu làm bài</p>
+    </div>
+</header>
+
+<div class="container">
+    <div class="exercise-section" id="ex1" data-words="capacity,repercussion,abandon,regulate,crucial,mindful,scarce,perception,emphasis,policy">
+        <h2>Bài 1: Complete the sentences</h2>
+        <div id="questions-1"></div>
+    </div>
+
+    <div class="exercise-section" id="ex2" data-words="predict,investigate,observe,disorder,diagnose,diagnosis,implication,toddler,facilitate,trivial,contrast,fundamental">
+        <h2>Bài 2: Complete the sentences</h2>
+        <div id="questions-2"></div>
+    </div>
+
+    <div class="spacer"></div>
+</div>
+
+<div class="score-board">Điểm: <span id="score">0</span></div>
+
+<audio id="snd-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+<audio id="snd-wrong" src="https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3"></audio>
+
+<script>
+const data = {
+    ex1: [
+        { q: "The stadium has a seating [1] of over 50,000 people.", a: "capacity", ipa: "/kəˈpæs.ə.ti/", mean: "Sức chứa", syn: "Volume, size", trans: "Sân vận động có sức chứa hơn 50.000 người." },
+        { q: "His actions may have serious [1] for his future career.", a: "repercussion", ipa: "/ˌriː.pəˈkʌʃ.ən/", mean: "Hậu quả, tác động ngược lại", syn: "Consequence, aftermath", trans: "Hành động của anh ấy có thể để lại hậu quả nghiêm trọng cho sự nghiệp tương lai." },
+        { q: "Due to financial difficulties, the company had to [1] the project.", a: "abandon", ipa: "/əˈbæn.dən/", mean: "Từ bỏ", syn: "Discard, desert", trans: "Do khó khăn tài chính, công ty đã phải từ bỏ dự án." },
+        { q: "Governments must [1] industries to ensure fair competition.", a: "regulate", ipa: "/ˈreɡ.jə.leɪt/", mean: "Điều tiết, kiểm soát", syn: "Control, govern", trans: "Chính phủ phải điều tiết các ngành công nghiệp để đảm bảo cạnh tranh công bằng." },
+        { q: "It is [1] to consider environmental impacts when making decisions.", a: "crucial", ipa: "/ˈkruː.ʃəl/", mean: "Quan trọng, cốt yếu", syn: "Essential, vital", trans: "Việc xem xét các tác động môi trường khi đưa ra quyết định là cực kỳ quan trọng." },
+        { q: "She is always [1] of other people’s feelings.", a: "mindful", ipa: "/ˈmaɪnd.fəl/", mean: "Lưu tâm, quan tâm", syn: "Aware, attentive", trans: "Cô ấy luôn lưu tâm đến cảm xúc của người khác." },
+        { q: "Water is becoming increasingly [1] in many parts of the world.", a: "scarce", ipa: "/skers/", mean: "Khan hiếm", syn: "Rare, limited", trans: "Nước đang ngày càng trở nên khan hiếm ở nhiều nơi trên thế giới." },
+        { q: "Public [1] of the issue has improved in recent years.", a: "perception", ipa: "/pəˈsep.ʃən/", mean: "Nhận thức", syn: "Awareness, view", trans: "Nhận thức của công chúng về vấn đề này đã cải thiện trong những năm gần đây." },
+        { q: "The teacher placed strong [1] on the importance of teamwork.", a: "emphasis", ipa: "/ˈem.fə.sɪs/", mean: "Sự nhấn mạnh", syn: "Stress, priority", trans: "Giáo viên đã nhấn mạnh mạnh mẽ vào tầm quan trọng của làm việc nhóm." },
+        { q: "The company introduced a new [1] to improve workplace safety.", a: "policy", ipa: "/ˈpɒl.ə.si/", mean: "Chính sách", syn: "Strategy, rule", trans: "Công ty đã giới thiệu một chính sách mới để cải thiện an toàn tại nơi làm việc." }
+    ],
+    ex2: [
+        { q: "Scientists are trying to [1] future climate changes based on current data.", a: "predict", ipa: "/prɪˈdɪkt/", mean: "Dự đoán", syn: "Foresee, forecast", trans: "Các nhà khoa học đang cố gắng dự đoán những thay đổi khí hậu trong tương lai dựa trên dữ liệu hiện tại." },
+        { q: "The police will [1] the cause of the accident.", a: "investigate", ipa: "/ɪnˈves.tɪ.ɡeɪt/", mean: "Điều tra", syn: "Examine, look into", trans: "Cảnh sát sẽ điều tra nguyên nhân của vụ tai nạn." },
+        { q: "Researchers carefully [1] the behavior of participants during the experiment.", a: "observe", ipa: "/əbˈzɜːv/", mean: "Quan sát", syn: "Watch, monitor", trans: "Các nhà nghiên cứu quan sát kỹ lưỡng hành vi của những người tham gia trong suốt cuộc thí nghiệm." },
+        { q: "The patient was suffering from a rare neurological [1].", a: "disorder", ipa: "/dɪˈsɔː.dər/", mean: "Sự rối loạn (y khoa)", syn: "Illness, ailment", trans: "Bệnh nhân đang bị một chứng rối loạn thần kinh hiếm gặp." },
+        { q: "Doctors were able to [1] the illness at an early stage.", a: "diagnose", ipa: "/ˌdaɪ.əɡˈnəʊz/", mean: "Chẩn đoán", syn: "Identify, determine", trans: "Các bác sĩ đã có thể chẩn đoán bệnh ở giai đoạn sớm." },
+        { q: "An accurate [1] is essential for effective treatment.", a: "diagnosis", ipa: "/ˌdaɪ.əɡˈnəʊ.sɪs/", mean: "Sự chẩn đoán (danh từ)", syn: "Identification", trans: "Một sự chẩn đoán chính xác là điều cần thiết để điều trị hiệu quả." },
+        { q: "His decision may have serious [1] for the company’s future.", a: "implication", ipa: "/ˌɪm.plɪˈkeɪ.ʃən/", mean: "Hệ lụy, ý nghĩa", syn: "Consequence, effect", trans: "Quyết định của anh ấy có thể có những hệ lụy nghiêm trọng đối với tương lai của công ty." },
+        { q: "The [1] was learning how to walk without assistance.", a: "toddler", ipa: "/ˈtɒd.lər/", mean: "Trẻ tập đi", syn: "Infant, young child", trans: "Đứa trẻ tập đi đang học cách đi bộ mà không cần sự giúp đỡ." },
+        { q: "Technology can [1] communication between people across long distances.", a: "facilitate", ipa: "/fəˈsɪl.ɪ.teɪt/", mean: "Tạo điều kiện, làm cho dễ dàng", syn: "Ease, assist", trans: "Công nghệ có thể tạo điều kiện thuận lợi cho việc giao tiếp giữa những người ở khoảng cách xa." },
+        { q: "These issues may seem [1], but they can have long-term effects.", a: "trivial", ipa: "/ˈtrɪv.i.əl/", mean: "Tầm thường, không quan trọng", syn: "Minor, insignificant", trans: "Những vấn đề này có vẻ tầm thường, nhưng chúng có thể có tác động lâu dài." },
+        { q: "The results of the study clearly [1] with previous research findings.", a: "contrast", ipa: "/kənˈtrɑːst/", mean: "Tương phản, đối lập", syn: "Differ, conflict", trans: "Kết quả của nghiên cứu tương phản rõ rệt với những phát hiện nghiên cứu trước đó." },
+        { q: "Good communication skills are [1] to success in most careers.", a: "fundamental", ipa: "/ˌfʌn.dəˈmen.təl/", mean: "Cơ bản, nền tảng", syn: "Basic, core", trans: "Kỹ năng giao tiếp tốt là nền tảng dẫn đến thành công trong hầu hết các nghề nghiệp." }
+    ]
+};
+
+let score = 0;
+let draggedWord = null;
+
+function init() {
+    renderExercise('ex1', 'questions-1');
+    renderExercise('ex2', 'questions-2');
+    setupScrollListener();
+}
+
+function renderExercise(exKey, targetId) {
+    const container = document.getElementById(targetId);
+    data[exKey].forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'question-item';
+        const text = item.q.replace('[1]', `<span class="drop-zone" data-answer="${item.a}">........</span>`);
+        
+        div.innerHTML = `
+            <p>${index + 1}. ${text}</p>
+            <div class="explanation" id="expl-${exKey}-${index}">
+                <p><b class="ipa">${item.ipa}</b> | <b class="translation">${item.mean}</b></p>
+                <p><b>Synonyms:</b> <span class="synonym">${item.syn}</span></p>
+                <p><i>Dịch: ${item.trans}</i></p>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+
+    // Thêm sự kiện Drop
+    container.querySelectorAll('.drop-zone').forEach(zone => {
+        zone.addEventListener('dragover', e => e.preventDefault());
+        zone.addEventListener('dragenter', e => e.target.classList.add('hover'));
+        zone.addEventListener('dragleave', e => e.target.classList.remove('hover'));
+        zone.addEventListener('drop', handleDrop);
+    });
+}
+
+function handleDrop(e) {
+    e.preventDefault();
+    const zone = e.target;
+    zone.classList.remove('hover');
+    
+    if (zone.innerText !== '........') return; // Đã trả lời
+
+    const studentAnswer = draggedWord.innerText;
+    const correctAnswer = zone.getAttribute('data-answer');
+
+    if (studentAnswer === correctAnswer) {
+        zone.innerText = studentAnswer;
+        zone.style.color = 'var(--success)';
+        zone.style.borderBottomColor = 'var(--success)';
+        document.getElementById('snd-correct').play();
+        score++;
+        document.getElementById('score').innerText = score;
+        
+        // Hiện giải thích
+        const expl = zone.closest('.question-item').querySelector('.explanation');
+        expl.style.display = 'block';
+    } else {
+        zone.style.color = 'var(--error)';
+        zone.style.borderBottomColor = 'var(--error)';
+        document.getElementById('snd-wrong').play();
+        setTimeout(() => {
+            zone.style.color = 'var(--primary)';
+            zone.style.borderBottomColor = 'var(--primary)';
+        }, 1000);
+    }
+}
+
+// Cập nhật Word Bank khi cuộn
+function setupScrollListener() {
+    window.addEventListener('scroll', () => {
+        const sections = document.querySelectorAll('.exercise-section');
+        let currentSection = sections[0];
+        
+        sections.forEach(sec => {
+            const rect = sec.getBoundingClientRect();
+            if (rect.top < 300) currentSection = sec;
+        });
+
+        const words = currentSection.getAttribute('data-words').split(',');
+        updateWordBank(words);
+    });
+}
+
+function updateWordBank(words) {
+    const bank = document.getElementById('active-word-bank');
+    bank.innerHTML = '';
+    // Trộn ngẫu nhiên từ
+    words.sort(() => Math.random() - 0.5).forEach(word => {
+        const span = document.createElement('div');
+        span.className = 'word-card';
+        span.draggable = true;
+        span.innerText = word;
+        span.addEventListener('dragstart', (e) => {
+            draggedWord = e.target;
+        });
+        // Hỗ trợ cảm ứng (Touch)
+        span.addEventListener('touchstart', (e) => {
+            draggedWord = e.target;
+        });
+        bank.appendChild(span);
+    });
+}
+
+init();
+</script>
+
+</body>
+</html>
